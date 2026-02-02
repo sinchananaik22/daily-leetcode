@@ -1,0 +1,44 @@
+from sortedcontainers import SortedList
+
+class Solution:
+    def minimumCost(self, nums: List[int], k: int, dist: int) -> int:
+        n = len(nums)
+        m = k - 1
+        left = SortedList()
+        right = SortedList()
+        curr_sum = 0
+        
+        def add(x):
+            nonlocal curr_sum
+            left.add(x)
+            curr_sum += x
+            if len(left) > m:
+                val = left.pop()
+                curr_sum -= val
+                right.add(val)
+                
+        def remove(x):
+            nonlocal curr_sum
+            if x in left:
+                left.remove(x)
+                curr_sum -= x
+                if right:
+                    val = right.pop(0)
+                    curr_sum += val
+                    left.add(val)
+            else:
+                right.remove(x)
+
+        # Initial window [1, dist + 1]
+        for i in range(1, dist + 2):
+            add(nums[i])
+            
+        ans = curr_sum
+        
+        # Slide the window
+        for i in range(2, n - dist):
+            remove(nums[i-1])
+            add(nums[i + dist])
+            ans = min(ans, curr_sum)
+            
+        return ans + nums[0]
